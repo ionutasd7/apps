@@ -4,7 +4,7 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 17 2026
 
-- **Cluster Themes 0.21.0:** Heritage redrawn from scratch for the 330e. The speedo now carries the speed in numbers and the fuel gauge, the tach the drive mode and the oil temperature, both in their lower faces like an F80 M3's. Outboard sit the hybrid battery (lit in BMW i blue, with the electric range) and the eDrive power meter (CHG / 0 / PWR, ENGINE ON / OFF). The gear, the trip and info boxes and the ALL OK pill are gone; a warning shows over the dials only while something is wrong. M Performance, M Competition and i Electric are removed: a drive mode still set to one of them shows Heritage. Checked on the bench on Node 8.16.2 with the car's layer cap. Not yet tested on a car.
+- **Cluster Themes 0.21.0:** Heritage redrawn from scratch for the 330e. The speedo now carries the speed in numbers and the fuel gauge, the tach the drive mode and the oil temperature, both in their lower faces like an F80 M3's. Outboard sit the hybrid battery (lit in BMW i blue, with the electric range) and the eDrive power meter (CHG / 0 / PWR, ENGINE ON / OFF). The gear, the trip and info boxes and the ALL OK pill are gone; a warning shows over the dials only while something is wrong. The tach's red block starts lower on a cold engine and slides up to the redline as the oil warms, as on an M3. Fuel under 10 % and battery under 15 % turn their gauge and figure amber. Heritage's clock is always 24-hour. M Performance, M Competition and i Electric are removed: a drive mode still set to one of them shows Heritage. Checked on the bench on Node 8.16.2 with the car's layer cap. Not yet tested on a car.
 
 ## Nov 24 2026
 

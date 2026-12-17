@@ -128,11 +128,12 @@ Calm and premium. One ribbon of light runs along under the top edge of the clust
 An F80 M3's cluster (2015), redrawn for the 330e (G21), always in km/h, km and °C whatever the Units setting says. Pared back on purpose: two big dials and two small ones, nothing boxed in around them. The layout is written by `tools/gen_dials.py`; edit that and run it again instead of editing the JSON.
 
 - **Speedo (left):** 0-280 km/h in even steps, the speed in numbers over the hub, and the fuel gauge (0 to 1, the pump, % under it) in its lower face, where the F80 has it.
-- **Tach (right):** 0-7, a red block from your Redline setting that blinks at the shift point, the M stripe, the drive mode (SPORT, COMFORT, ECO PRO...) and the oil temperature gauge (70-170 °C, red from 150) in its lower face.
+- **Tach (right):** 0-7, a red block from your Redline setting that blinks at the shift point and, like an M3's, starts lower while the oil is cold and slides up to the redline as it warms (it follows the cold-engine rev guard; turn that off and the block stays put), the M stripe, the drive mode (SPORT, COMFORT, ECO PRO...) and the oil temperature gauge (70-170 °C, red from 150) in its lower face.
 - **Outboard left, the hybrid battery:** a needle and a band lit in BMW i blue up to the charge, the % and an estimated electric range in its face.
 - **Outboard right, the eDrive power meter:** CHG left of 0 while the battery charges, PWR right while it drives the car, kW and ENGINE ON / OFF in its face.
 - **No gear and no status pill:** BMW's own gear letter shows at the bottom. A warning appears over the dials only while something is wrong: amber for fuel low or a cold engine, red for oil or coolant over your warning limits or a tyre under 1.9 bar.
-- **Bottom:** clock, range and outside temperature.
+- **Running low:** under 10 % fuel the fuel gauge's arc and figure turn amber, under 15 % charge the battery's band and figure do.
+- **Bottom:** clock (always 24-hour in Heritage), range and outside temperature.
 
 **At night** (Settings, Night colours on Auto) Heritage switches to an M3's night look: amber-orange markings, deeper red needles, darker chrome.
 
@@ -144,6 +145,7 @@ What the numbers are:
 
 <p align="center"><img src="../../docs/images/cluster-heritage.png" width="900" alt="Heritage theme"></p>
 <p align="center"><img src="../../docs/images/cluster-heritage-night.png" width="900" alt="Heritage theme at night"></p>
+<p align="center"><img src="../../docs/images/cluster-heritage-cold.png" width="900" alt="Heritage on a cold engine with the fuel low"></p>
 
 Minimal, Track, Drag, Rally, Retro 80s, Cruise, Dyno, Ribbon and Heritage have no map window yet; with "Show Waze map inside the theme" on, Waze stays in its usual place while they show.
 

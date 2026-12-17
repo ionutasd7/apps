@@ -3,6 +3,7 @@
   "name": "Heritage",
   "theme": "heritage",
   "units": "metric",
+  "clock": "24h",
   "packWaste": 3,
   "engine": {
     "powerKw": 135,
@@ -49,6 +50,7 @@
           "min": 0,
           "max": 100,
           "glow": 0.35,
+          "low": 15,
           "bandW": 5,
           "needle": true,
           "face": true,
@@ -81,7 +83,7 @@
           "cx": 705,
           "cy": 452,
           "r": 66,
-          "band": 0,
+          "band": 1,
           "start": 240,
           "sweep": 240,
           "ticks": 8,
@@ -94,12 +96,13 @@
           ],
           "min": 0,
           "max": 1,
-          "bandW": 4,
+          "bandW": 3,
           "needle": true,
           "face": false,
           "glow": 0.0,
           "bezel": false,
-          "tickScale": 0.45
+          "tickScale": 0.45,
+          "low": 0.1
         }
       ],
       "color": "bg",
@@ -136,6 +139,7 @@
           ],
           "max": 7000,
           "redW": 16,
+          "coldRed": true,
           "bandW": 6,
           "needle": true,
           "face": true,
@@ -662,7 +666,31 @@
       "font": "r_label",
       "color": "fg",
       "align": "center",
-      "conn": 3
+      "conn": 3,
+      "showWhen": "!low",
+      "lowOf": [
+        "fuel",
+        0.1
+      ]
+    },
+    {
+      "id": "fuel_lo",
+      "type": "text",
+      "z": 5,
+      "x": 645,
+      "y": 511,
+      "w": 120,
+      "h": 30,
+      "text": "{{fuelPct}} %",
+      "font": "r_label",
+      "color": "warning",
+      "align": "center",
+      "conn": 3,
+      "showWhen": "low",
+      "lowOf": [
+        "fuel",
+        0.1
+      ]
     },
     {
       "id": "oil_h",
@@ -789,7 +817,31 @@
       "font": "r_label",
       "color": "fg",
       "align": "center",
-      "conn": 3
+      "conn": 3,
+      "showWhen": "!low",
+      "lowOf": [
+        "hvSoc",
+        15
+      ]
+    },
+    {
+      "id": "hv_lo",
+      "type": "text",
+      "z": 5,
+      "x": 190,
+      "y": 431,
+      "w": 120,
+      "h": 30,
+      "text": "{{hvSoc}} %",
+      "font": "r_label",
+      "color": "warning",
+      "align": "center",
+      "conn": 3,
+      "showWhen": "low",
+      "lowOf": [
+        "hvSoc",
+        15
+      ]
     },
     {
       "id": "hv_r",

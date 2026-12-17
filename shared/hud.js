@@ -129,7 +129,8 @@
  *             resetG(), the app's restart or the switch between demo and car data.
  *   pdash     effect layer (shaders.js pdash): up to two premium dials, "dials": [{ cx, cy, r, band, start, sweep (deg,
  *             clockwise from 12), ticks, major, signal (speed: BMW's uneven SPEED_SCALE; rpm: to max, red from the redline
- *             setting), min, max, red, glow 0..1, bezel, colors [3 roles: gradient at 0, 0.55, 1] }], optional "stripe" [x, y,
+ *             setting; "coldRed": lower while the oil is cold), min, max, red, glow 0..1, bezel, colors [3 roles: gradient at 0, 0.55, 1],
+ *             "low" (raw units) / "lowColor" (warning): the band in that colour while the reading is under it }], optional "stripe" [x, y,
  *             w, h] (the slanted M stripe); roles color (bg), trackColor, tickColor, bezelColor. Layouts: tools/gen_dials.py
  *   revarc    effect layer (shaders.js revarc): a segmented rev arc, the Rally theme's: centre "center" [x, y] (layer px, may
  *             sit below the layer), outer radius "r", "band" px (40), "start" / "sweep" degrees clockwise from 12 o'clock,
@@ -208,6 +209,7 @@
  * Text "showWhen": "media" / "!media" (something with a title is playing, HmiMediaState, or not) and "mapUp" / "!mapUp"
  *   (the Waze map shows inside the theme): empty otherwise, without a rebuild. Text "ellipsis": true: a text wider than
  *   the box is cut to fit, ending in "...".
+ * Text "showWhen": "low" / "!low" with "lowOf": [signal, under] (that raw reading is under the mark, or not).
  * Text "showWhen": "ok" / "!ok" (the status line, _health(), is fine or not), "warn" (an amber heads-up: fuel low, warming
  *   up) and "alarm" (a red warning: oil or coolant over the limit, a tyre low): empty otherwise (Heritage's warning line).
  * Switch-off guard (vehicle_state.js): no new layer while BMW's vehicle state is off / switching on / off, the layers
@@ -758,6 +760,7 @@ class HudApp {
         // "mapUp": not saved, the Waze map is showing inside the theme now (the setting on, waze.js says so)
         // a layout may fix its own units ("units": "metric" / "us", Heritage): speed, distance, temperature and pressure
         if (this.layoutUnits && key === 'units') return this.layoutUnits;
+        if (this.layoutClock && key === 'clock') return this.layoutClock;
         if (this.layoutUnits && (key === 'tempUnits' || key === 'pressureUnits')) return 'speed';
         if (key === 'mapUp') return !!(this.waze && this.waze.up && this.ctx.settings.get('mapInTheme') === true);
         // "ribScale": not saved, the Ribbon's scale numbers to show: thousands on the bar, "c" while the camera dip is on
@@ -1643,7 +1646,16 @@ class HudApp {
     }
     /** pdash: where a dial's red zone starts, 0..1 (2: none). rpm: the redline setting; else the dial's "red" value. */
     _pdashRed(d) {
-        if (d.signal === 'rpm') return Math.min(2, this.setting('redline') / (d.max || 7000));
+        if (d.signal === 'rpm') {
+            const red = this.setting('redline');
+            // "coldRed" (Heritage): an M3's variable red zone, starting lower while the oil is cold and sliding up to the
+            // redline as it warms; it follows the cold guard's shift point (shift_score.js), so it is off with the guard
+            if (d.coldRed) {
+                const sp = this.score.shiftPoint(this._raw('oil'));
+                if (sp.cold && isNum(sp.rpm)) return Math.min(2, Math.min(red, sp.rpm + (this.setting('shiftBefore') || 0)) / (d.max || 7000));
+            }
+            return Math.min(2, red / (d.max || 7000));
+        }
         if (isNum(d.red)) { const mn = isNum(d.min) ? d.min : 0, mx = isNum(d.max) ? d.max : 100; return (d.red - mn) / (mx - mn); }
         return 2;
     }
@@ -2094,7 +2106,7 @@ class HudApp {
         this.mapShown = this.setting('mapUp');
         if (name === 'off') {
             this._wazeWant();
-            this.problem = null; this.layoutTheme = null; this.layoutEngine = null; this.layoutUnits = null; this.needsBoost = false; this.needsIntake = false; this.needsHv = false; this.needsHvKw = false; this.needsFuel = false;
+            this.problem = null; this.layoutTheme = null; this.layoutEngine = null; this.layoutUnits = null; this.layoutClock = null; this.needsBoost = false; this.needsIntake = false; this.needsHv = false; this.needsHvKw = false; this.needsFuel = false;
             this.log.info('off: nothing drawn, BMW\'s own ' + (this.target === 'panel' ? 'cluster' : 'HUD') + ' shows');
             return;
         }
@@ -2116,6 +2128,7 @@ class HudApp {
         // a layout may name its own car's engine peaks ("engine": { torqueNm, powerKw }), e.g. the 330e's B48, for powerPct / torquePct
         this.layoutEngine = layout.engine && typeof layout.engine === 'object' ? layout.engine : null;
         this.layoutUnits = layout.units === 'metric' || layout.units === 'us' ? layout.units : null;
+        this.layoutClock = layout.clock === '24h' || layout.clock === '12h' ? layout.clock : null;     // Heritage: always 24-hour
         this.themeName = this._themeName();
         this.theme = THEMES[this.themeName] || THEMES.classic;
         this.hudHoliday = this._hudHoliday();      // the HUD's holiday colours (hud_holiday.js), null for none
@@ -2510,10 +2523,13 @@ class HudApp {
             // the colour table: every role the dials name (at most 6), each dial's gradient as three indices into it
             const roles = [];
             const idx = (r) => { let i = roles.indexOf(r); if (i < 0 && roles.length < 4) { roles.push(r); i = roles.length - 1; } return Math.max(0, i); };
+            const lowCi = [];        // a dial with "low" (raw units): its band all in "lowColor" (warning) while under it
             const sty = v4((d) => {
                 const cs = d.colors || [], ia = idx(cs[0] || 'accent'), ib = idx(cs[1] || cs[0] || 'accent'), ic = idx(cs[2] || 'hot');
+                if (isNum(d.low)) { const il = idx(d.lowColor || 'warning'); lowCi.push(il + 8 * il + 64 * il); } else lowCi.push(-1);
                 return [(d.needle ? 1 : 0) + (d.band === 0 ? 0 : 2) + (d.face ? 4 : 0), isNum(d.tickScale) ? d.tickScale : 1, ia + 8 * ib + 64 * ic, d.redW || 0];
             });
+            x.sty = sty; x.lowCi = lowCi; x.lowKey = null;
             const pal = []; for (let i = 0; i < 4; i++) { const q = rgb(color(t, roles[i] || 'accent')); pal.push(q[0], q[1], q[2], 0); }
             c.uniform(ref, 'u_sty', sty, { type: 'vec4' });
             c.uniform(ref, 'u_pal', pal, { type: 'vec4' });
@@ -2771,6 +2787,10 @@ class HudApp {
         if (sw === '!mapUp') return this.setting('mapUp') !== true;
         if (sw === 'ok') return this._health().level === 0;
         if (sw === '!ok') return this._health().level > 0;
+        if (sw === 'low' || sw === '!low') {    // "lowOf": [signal, under]: that reading is under the mark (Heritage's amber figures)
+            const L = w.lowOf, v = L ? this._raw(L[0]) : null, low = isNum(v) && v < L[1];
+            return sw === 'low' ? low : !low;
+        }
         if (sw === 'warn') return this._health().level === 1;      // Heritage: an amber heads-up (fuel low, warming up)
         if (sw === 'alarm') return this._health().level === 2;     // Heritage: a red warning (oil, coolant, a tyre)
         return true;
@@ -2990,6 +3010,16 @@ class HudApp {
             }
             const fl = anyRpm && this.flash ? 1 : 0;
             const hl = w.pill ? this._health().level : -1;
+            if (x.sty && x.lowCi) {
+                let lk = '';
+                for (let i = 0; i < ds.length; i++) { const v = x.lowCi[i] >= 0 ? this._raw(ds[i].signal) : null; lk += isNum(v) && v < ds[i].low ? '1' : '0'; }
+                if (force || lk !== x.lowKey) {
+                    x.lowKey = lk;
+                    const st = x.sty.slice();
+                    for (let i = 0; i < lk.length; i++) if (lk[i] === '1') st[i * 4 + 2] = x.lowCi[i];
+                    x.c.uniform(x.ref, 'u_sty', st, { type: 'vec4' });
+                }
+            }
             const key = vals.join(',') + '|' + fl + '|' + hl;
             if (!force && key === x.last) return;
             x.last = key;
