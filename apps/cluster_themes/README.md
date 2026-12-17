@@ -123,39 +123,29 @@ Calm and premium. One ribbon of light runs along under the top edge of the clust
 <p align="center"><img src="../../docs/images/cluster-ribbon.png" width="900" alt="Ribbon theme"></p>
 <p align="center"><img src="../../docs/images/cluster-ribbon-christmas.png" width="900" alt="Ribbon theme, Christmas edition"></p>
 
-### M Performance, M Competition and i Electric
-
-dial themes drawn by GPU shaders (`pdash`: gradient bands with a glow and a bright tip, tick marks, the red zone from your Redline setting, chrome bezels), made on a 330e (G21) for iDrive 7. The layouts are written by `tools/gen_dials.py`; edit that and run it again instead of editing the JSON.
-
-- **M Performance:** twin chrome-ringed dials, speed and revs, filling M light blue to M blue to M red. Between them: shift lights, the slanted M stripe, a huge gear that turns red at the shift point, the drive mode, and oil, water and engine kW. BMW's own gear letter shows in the middle of the rev dial.
-- **M Competition:** one big rev dial in the middle, heating white to amber to M red, with a huge gear, the speed and the drive mode inside it. Oil, water and power with bars on the left; battery, fuel and the g-forces (lateral, braking or accelerating, best this drive) on the right.
-- **i Electric:** BMW i blue and electric cyan, two glowing dials: the speed, and a plug-in hybrid's high-voltage battery with BMW's gear letter inside it. In the middle, ENGINE ON / OFF, the drive mode, engine kW, fuel and your average speed.
-
-M Competition and i Electric show engine power against a B48's 135 kW (the 330e's petrol engine; the electric motor's share is not on any signal the app reads). Not yet checked on a car: the battery reading (the battery unit's read is untested on a hybrid), and ENGINE OFF, which assumes the car reports 0 rpm while the petrol engine is off.
-
-<p align="center"><img src="../../docs/images/cluster-mperf.png" width="900" alt="M Performance theme"></p>
-<p align="center"><img src="../../docs/images/cluster-mcomp.png" width="900" alt="M Competition theme"></p>
-<p align="center"><img src="../../docs/images/cluster-ielec.png" width="900" alt="i Electric theme"></p>
-
 ### Heritage
 
-An F80 M3's cluster (2015), for a plug-in hybrid, always in km/h, km and °C whatever the Units setting says. Two big dials side by side with chrome rings open at the bottom, dark grey faces, white ticks and numerals and thin red needles on dark hubs: the speed (0-280, even steps) and the revs (0-7, a red block from your Redline setting that blinks at the shift point, the M stripe and ENGINE ON / OFF in its face). Small round fuel (0, 1/2, 1, the pump and the filler's side) and oil (70, 120, 170 °C) gauges sit outboard. Between the dials at the bottom: the speed in numbers, the gear (red at the shift point) and the drive mode.
+An F80 M3's cluster (2015), redrawn for the 330e (G21), always in km/h, km and °C whatever the Units setting says. Pared back on purpose: two big dials and two small ones, nothing boxed in around them. The layout is written by `tools/gen_dials.py`; edit that and run it again instead of editing the JSON.
 
-In the dials' lower faces, two small needles: the hybrid battery's power in the speedo (CHG left of 0 while it charges, PWR right while it drives the car, kW under it) and an econometer in the tach (l/100 km now, 0 to 20). Over the dials a status pill: green **ALL OK**, amber (fuel low, warming up) or red (oil or coolant over your warning limits, a tyre under 1.9 bar) with the reason. Under the fuel gauge the trip computer (distance, time, average speed, fuel per 100 km), under the oil gauge the hybrid battery, an estimated electric range, the coolant and the date. Clock, range and outside temperature along the bottom.
+- **Speedo (left):** 0-280 km/h in even steps, the speed in numbers over the hub, and the fuel gauge (0 to 1, the pump, % under it) in its lower face, where the F80 has it.
+- **Tach (right):** 0-7, a red block from your Redline setting that blinks at the shift point, the M stripe, the drive mode (SPORT, COMFORT, ECO PRO...) and the oil temperature gauge (70-170 °C, red from 150) in its lower face.
+- **Outboard left, the hybrid battery:** a needle and a band lit in BMW i blue up to the charge, the % and an estimated electric range in its face.
+- **Outboard right, the eDrive power meter:** CHG left of 0 while the battery charges, PWR right while it drives the car, kW and ENGINE ON / OFF in its face.
+- **No gear and no status pill:** BMW's own gear letter shows at the bottom. A warning appears over the dials only while something is wrong: amber for fuel low or a cold engine, red for oil or coolant over your warning limits or a tyre under 1.9 bar.
+- **Bottom:** clock, range and outside temperature.
 
 **At night** (Settings, Night colours on Auto) Heritage switches to an M3's night look: amber-orange markings, deeper red needles, darker chrome.
 
 What the numbers are:
 
-- **Battery power** is the pack's voltage times its current from the battery unit, the reads cauliflowermossgrape's eDrive app uses (MIT). Not checked on a car by us yet.
-- **Fuel now and per 100 km** come from the engine's power (torque x revs) and a B48's typical efficiency, so the econometer moves live; the trip figure is then scaled to the tank's own drop once 3 litres are gone. Treat the econometer as a guide, not a fuel meter.
+- **Battery power** is the pack's voltage times its current from the battery unit, the reads cauliflowermossgrape's eDrive app uses (MIT).
 - **Electric range** is an estimate: battery charge x **Electric range on a full battery** (Settings, 45 km by default), not BMW's own figure.
-- **ALL OK** only knows what the app reads; BMW's own check-control messages are not on any signal the app has.
+- **The warning line** only knows what the app reads; BMW's own check-control messages are not on any signal the app has.
 
 <p align="center"><img src="../../docs/images/cluster-heritage.png" width="900" alt="Heritage theme"></p>
 <p align="center"><img src="../../docs/images/cluster-heritage-night.png" width="900" alt="Heritage theme at night"></p>
 
-Minimal, Track, Drag, Rally, Retro 80s, Cruise, Dyno, Ribbon, M Performance, M Competition, i Electric and Heritage have no map window yet; with "Show Waze map inside the theme" on, Waze stays in its usual place while they show.
+Minimal, Track, Drag, Rally, Retro 80s, Cruise, Dyno, Ribbon and Heritage have no map window yet; with "Show Waze map inside the theme" on, Waze stays in its usual place while they show.
 
 More themes are on the way.
 

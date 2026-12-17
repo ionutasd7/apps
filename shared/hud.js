@@ -208,6 +208,8 @@
  * Text "showWhen": "media" / "!media" (something with a title is playing, HmiMediaState, or not) and "mapUp" / "!mapUp"
  *   (the Waze map shows inside the theme): empty otherwise, without a rebuild. Text "ellipsis": true: a text wider than
  *   the box is cut to fit, ending in "...".
+ * Text "showWhen": "ok" / "!ok" (the status line, _health(), is fine or not), "warn" (an amber heads-up: fuel low, warming
+ *   up) and "alarm" (a red warning: oil or coolant over the limit, a tyre low): empty otherwise (Heritage's warning line).
  * Switch-off guard (vehicle_state.js): no new layer while BMW's vehicle state is off / switching on / off, the layers
  *   dropped at 12 or 5 and under, built again when the car is on.
  * HUD holiday colours (shared/hud_holiday.js, the "holiday" setting on the HUD target): the theme's accents in the holiday's
@@ -364,6 +366,8 @@ function mediaText(v) {
 /** Seconds as m:ss. */
 function clockOf(sec) { const t = Math.max(0, Math.floor(sec)); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }   // its speed scale: 0..200 mph by 20, 0..330 km/h by 30 (linear)
 const ROAD_DASH_M = 12;            // the Sport road: metres per dash and gap (shaders.js sdash u_road)
+/** Themes taken out of Cluster Themes (Dec 2026) and what a saved pick of one shows instead. */
+const RETIRED = { mperf: 'heritage', mcomp: 'heritage', ielec: 'heritage' };
 const PDASH_N = 3;                 // shaders.js pdash: dials per layer (more dials: more pdash widgets)
 const CUE_TYPES = { lights: true, shiftbar: true, revbar: true, revarc: true, ribbon: true, mtach: true, pdash: true };
 // the shift-light test (page.js Alerts): rpm climbs from TEST_FROM to just past the shift point, then holds
@@ -764,6 +768,7 @@ class HudApp {
         const ok = s.type === 'bool' ? typeof v === 'boolean'
             : s.type === 'choice' ? (s.options || []).some((o) => o[0] === v)
                 : s.type === 'number' ? isNum(v) && (!s.steps || s.steps.indexOf(v) >= 0) : true;
+        if (!ok && s.type === 'choice' && RETIRED[v] && (s.options || []).some((o) => o[0] === RETIRED[v])) return RETIRED[v];
         return ok ? v : s.default;
     }
 
@@ -2766,6 +2771,8 @@ class HudApp {
         if (sw === '!mapUp') return this.setting('mapUp') !== true;
         if (sw === 'ok') return this._health().level === 0;
         if (sw === '!ok') return this._health().level > 0;
+        if (sw === 'warn') return this._health().level === 1;      // Heritage: an amber heads-up (fuel low, warming up)
+        if (sw === 'alarm') return this._health().level === 2;     // Heritage: a red warning (oil, coolant, a tyre)
         return true;
     }
 

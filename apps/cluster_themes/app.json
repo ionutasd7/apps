@@ -2,7 +2,7 @@
   "id": "cluster_themes",
   "title": "Cluster Themes",
   "description": "Redraws the instrument cluster: GT3 race dash, M-style, M view, Vector (with a music panel), Sport, Minimal, Track, Drag, Rally, Retro 80s, Cruise, Dyno (BMW-coloured readout tiles) or Ribbon (with holiday editions), with shift lights, boost, temps, tyres, a G-meter and a 0-60 timer",
-  "version": "0.20.1",
+  "version": "0.21.0",
   "vendor": "custom",
   "loggingId": "OAC1",
   "autostart": true,
@@ -175,18 +175,6 @@
           "Ribbon"
         ],
         [
-          "mperf",
-          "M Performance"
-        ],
-        [
-          "mcomp",
-          "M Competition"
-        ],
-        [
-          "ielec",
-          "i Electric"
-        ],
-        [
           "heritage",
           "Heritage"
         ],
@@ -269,18 +257,6 @@
           "Ribbon"
         ],
         [
-          "mperf",
-          "M Performance"
-        ],
-        [
-          "mcomp",
-          "M Competition"
-        ],
-        [
-          "ielec",
-          "i Electric"
-        ],
-        [
           "heritage",
           "Heritage"
         ]
@@ -349,18 +325,6 @@
           "Ribbon"
         ],
         [
-          "mperf",
-          "M Performance"
-        ],
-        [
-          "mcomp",
-          "M Competition"
-        ],
-        [
-          "ielec",
-          "i Electric"
-        ],
-        [
           "heritage",
           "Heritage"
         ]
@@ -427,18 +391,6 @@
         [
           "ribbon",
           "Ribbon"
-        ],
-        [
-          "mperf",
-          "M Performance"
-        ],
-        [
-          "mcomp",
-          "M Competition"
-        ],
-        [
-          "ielec",
-          "i Electric"
         ],
         [
           "heritage",
@@ -513,18 +465,6 @@
           "Ribbon"
         ],
         [
-          "mperf",
-          "M Performance"
-        ],
-        [
-          "mcomp",
-          "M Competition"
-        ],
-        [
-          "ielec",
-          "i Electric"
-        ],
-        [
           "heritage",
           "Heritage"
         ]
@@ -595,18 +535,6 @@
         [
           "ribbon",
           "Ribbon"
-        ],
-        [
-          "mperf",
-          "M Performance"
-        ],
-        [
-          "mcomp",
-          "M Competition"
-        ],
-        [
-          "ielec",
-          "i Electric"
         ],
         [
           "heritage",

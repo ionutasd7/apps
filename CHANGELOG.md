@@ -2,6 +2,10 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Dec 17 2026
+
+- **Cluster Themes 0.21.0:** Heritage redrawn from scratch for the 330e. The speedo now carries the speed in numbers and the fuel gauge, the tach the drive mode and the oil temperature, both in their lower faces like an F80 M3's. Outboard sit the hybrid battery (lit in BMW i blue, with the electric range) and the eDrive power meter (CHG / 0 / PWR, ENGINE ON / OFF). The gear, the trip and info boxes and the ALL OK pill are gone; a warning shows over the dials only while something is wrong. M Performance, M Competition and i Electric are removed: a drive mode still set to one of them shows Heritage. Checked on the bench on Node 8.16.2 with the car's layer cap. Not yet tested on a car.
+
 ## Nov 24 2026
 
 - **Cluster Themes 0.19.10, HUD Widgets 0.15.9:** "Show Waze map inside the theme" works again. Waze on Cluster 0.10.10 and newer stopped taking the way the theme used to move its map, so no theme showed the map and the Map tab stayed on "Moving the map into the theme". The theme now asks cluster-render to show the map in its window, a way robertnisipeanu added after we asked (robertnisipeanu/idrive-apps#250). It needs Waze on Cluster 0.14.5 or newer and cluster-render 0.8.2 or newer. GT3, Sport, M, M view and Vector show the same part of the map as before. The holiday lights show again when a badge is set (on some themes they found no room). M view's top line now runs into its corner in one smooth sweep instead of bending suddenly. Not yet tested on a car.
