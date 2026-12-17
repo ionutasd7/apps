@@ -1894,10 +1894,11 @@ void main() {
             float wid = mix(D.z * 0.022 + 1.5, 1.2, clamp(t / len, 0.0, 1.0));
             float on = step(-tail, t) * step(t, len);
             float nd = perp - wid;
-            col += u_needleC * 0.45 * exp(-max(nd, 0.0) / 5.0) * on;
+            float soft = clamp((t + tail) / 12.0, 0.0, 1.0) * clamp((len - t) / 12.0, 0.0, 1.0);   // the glow fades out at both ends
+            col += u_needleC * 0.35 * exp(-max(nd, 0.0) / 3.5) * soft;
             col = mix(col, u_needleC, clamp(0.5 - nd, 0.0, 1.0) * on);
             float capR = D.z * 0.075 + 4.0;
-            col = mix(col, u_bezelC * 0.25, clamp(capR - rr + 0.5, 0.0, 1.0));
+            col = mix(col, u_bezelC * (0.42 + 0.3 * clamp(-d.y / capR, -1.0, 1.0)), clamp(capR - rr + 0.5, 0.0, 1.0));   // a silver hub, lit from above (E90)
             col = mix(col, u_bezelC * 0.7, clamp(1.2 - abs(rr - capR), 0.0, 1.0));
     }
     if (u_stripe.z > 0.0) {

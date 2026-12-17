@@ -1918,7 +1918,7 @@ class HudApp {
             case 'runState': return this.runs.word();
             case 'runLabel': return us ? '0-60 MPH' : '0-100 KM/H';
             case 'ready': return this._ready().state;
-            case 'readyNote': { const r = this._ready(); return r.state === 'READY' ? 'FULL POWER' : r.state === '--' ? '' : 'KEEP UNDER ' + this._shift().rpm + ' RPM'; }
+            case 'readyNote': { const r = this._ready(); return r.state === 'READY' ? 'Full power' : r.state === '--' ? '' : 'Max ' + this._shift().rpm + ' rpm'; }
             case 'warm': { const o = this._raw('oil'); return isNum(o) ? (o < 80 ? 'WARMING UP' : 'ENGINE WARM') : ''; }
             case 'badge': return badges.text(this.setting('badge'), this.setting('badgeBMW') === true);
             case 'speed': { const v = this._raw('speed'); return fix(isNum(v) ? (us ? v * 0.621371 : v) : v, 0); }

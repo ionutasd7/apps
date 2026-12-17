@@ -125,19 +125,17 @@ Calm and premium. One ribbon of light runs along under the top edge of the clust
 
 ### Heritage
 
-An F80 M3's cluster (2015), redrawn for the 330e (G21), filling the panel. Always in km/h, km, °C and 24-hour time, whatever the Units and Clock settings say. The layout is written by `tools/gen_dials.py`; edit that and run it again instead of editing the JSON.
+An E90 3 Series cluster, redrawn for the 330e (G21). Always in km/h, km, °C and 24-hour time, whatever the Units and Clock settings say. The layout is written by `tools/gen_dials.py`; edit that and run it again instead of editing the JSON.
 
-- **Speedo:** 0-280 km/h in even steps, the speed in numbers over the hub, and the hybrid battery in its lower face (lit in BMW i blue, % and estimated electric range).
-- **Tach:** 0-7, the M stripe, the drive mode, eDrive power in its lower face (CHG / PWR, kW, ENGINE ON / OFF). The red block blinks at the shift point and, like an M3's, starts lower while the oil is cold and slides up to the redline as it warms (it follows the cold-engine rev guard).
-- **Left, the fuel tank:** 0, 1/2, 1 and the pump, the level under it.
-- **Right, an old M3's split gauge:** boost over the top (0-1.6 bar), oil temperature round the bottom (70-170 °C), one hub, both readings under it.
-- **Bottom left, the trip:** fuel per 100 km this trip (big), battery used, distance, time and average speed.
-- **Bottom right, the warm-up check:** COLD (oil under 50 °C), WARMING (to 80 °C) or READY, a bar filling with the oil temperature, the rpm to keep under while it warms (the cold guard's shift point), and the coolant.
-- **Bottom middle:** what's playing (title and artist), else the fuel used right now.
-- **Running low:** under 10 % fuel and 15 % battery their figures and bands turn amber; a warning shows over the dials only while something is wrong.
+- **Speedo:** 0-260 km/h, chrome ring, silver hub, the fuel gauge (0, 1/2, 1 and the pump) in its lower face, as on the E90.
+- **Tach:** 0-7, the M stripe, ENGINE ON / OFF, the econometer (0-20 l/100km) in its lower face. The red block blinks at the shift point and starts lower while the oil is cold, sliding up to the redline as it warms.
+- **The display between the dials:** the drive mode; the trip (fuel per 100 km big, distance, time, average speed, battery used); the warm-up check (COLD under 50 °C oil, WARMING to 80 °C, READY, a bar filling with the oil, the rpm to stay under, the coolant); what's playing, else the fuel used now.
+- **Left, the hybrid battery:** lit in BMW i blue, % and estimated electric range, eDrive power in kW.
+- **Right, an old M3's split gauge:** boost over the top (0-1.6 bar), oil round the bottom (70-170 °C).
+- **Running low:** under 15 % battery its figures turn amber; a warning shows over the display only while something is wrong.
 - **No gear:** BMW's own gear letter shows at the bottom, next to the clock, range and outside temperature.
 
-**At night** (Settings, Night colours on Auto) Heritage switches to an M3's night look: amber-orange markings, deeper red needles, darker chrome.
+**At night** (Settings, Night colours on Auto) Heritage switches to the E90's amber night lighting: amber markings, deeper red needles, darker chrome.
 
 What the numbers are:
 
