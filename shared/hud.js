@@ -209,6 +209,7 @@
  * Text "showWhen": "media" / "!media" (something with a title is playing, HmiMediaState, or not) and "mapUp" / "!mapUp"
  *   (the Waze map shows inside the theme): empty otherwise, without a rebuild. Text "ellipsis": true: a text wider than
  *   the box is cut to fit, ending in "...".
+ * Text "showWhen": "ready:COLD" / "ready:WARMING" / "ready:READY" (the warm-up check, _ready()); tokens {{ready}} {{readyNote}}.
  * Text "showWhen": "low" / "!low" with "lowOf": [signal, under] (that raw reading is under the mark, or not).
  * Text "showWhen": "ok" / "!ok" (the status line, _health(), is fine or not), "warn" (an amber heads-up: fuel low, warming
  *   up) and "alarm" (a red warning: oil or coolant over the limit, a tyre low): empty otherwise (Heritage's warning line).
@@ -1634,6 +1635,12 @@ class HudApp {
         if (isNum(oil) && oil < 60 && isNum(rpm) && rpm > 300) return { level: 1, msg: 'WARMING UP' };
         return { level: 0, msg: 'ALL OK' };
     }
+    /** Ready to drive hard (Heritage's warm-up check), by the oil: COLD under 50 C, WARMING to 80 C (the cold guard's
+     *  end), then READY; '--' without an oil reading. The shift point the cold guard holds down goes with it ({{readyNote}}). */
+    _ready() {
+        const o = this._raw('oil');
+        return { state: !isNum(o) ? '--' : o < 50 ? 'COLD' : o < 80 ? 'WARMING' : 'READY', oil: o };
+    }
     /** pdash: a dial's value 0..1. speed runs along SPEED_SCALE (BMW's own uneven speedo), rpm to "max" (7000). */
     _pdashFrac(d) {
         const v = this._raw(d.signal);
@@ -1910,6 +1917,8 @@ class HudApp {
             case 'runBest': { const v = this.runs.best[us ? 'us' : 'metric']; return v > 0 ? v.toFixed(2) : '-.--'; }
             case 'runState': return this.runs.word();
             case 'runLabel': return us ? '0-60 MPH' : '0-100 KM/H';
+            case 'ready': return this._ready().state;
+            case 'readyNote': { const r = this._ready(); return r.state === 'READY' ? 'FULL POWER' : r.state === '--' ? '' : 'KEEP UNDER ' + this._shift().rpm + ' RPM'; }
             case 'warm': { const o = this._raw('oil'); return isNum(o) ? (o < 80 ? 'WARMING UP' : 'ENGINE WARM') : ''; }
             case 'badge': return badges.text(this.setting('badge'), this.setting('badgeBMW') === true);
             case 'speed': { const v = this._raw('speed'); return fix(isNum(v) ? (us ? v * 0.621371 : v) : v, 0); }
@@ -2072,7 +2081,10 @@ class HudApp {
         if (c && isNum(c.lat) && isNum(c.lon)) return [c.lat, c.lon];
         const setting = this.ctx.settings.item('timeZone') ? this.setting('timeZone') : TZ_AUTO;
         const p = tz.place(isNum(setting) && setting !== TZ_AUTO ? setting : this.config.utcOffsetMinutes);
-        return p ? [p.lat, p.lon] : [tz.FALLBACK.lat, tz.FALLBACK.lon];
+        if (p) return [p.lat, p.lon];
+        // no time zone set: the head unit's own clock offset (a car set to local time), else the old fallback (mid US)
+        const sys = -new Date().getTimezoneOffset(), q = sys ? tz.place(Math.round(sys / 30) * 30) : null;
+        return q ? [q.lat, q.lon] : [tz.FALLBACK.lat, tz.FALLBACK.lon];
     }
 
     _resolve(template) { return String(template).replace(/\{\{([a-zA-Z0-9:]+)\}\}/g, (_, t) => this._token(t)); }
@@ -2791,6 +2803,7 @@ class HudApp {
             const L = w.lowOf, v = L ? this._raw(L[0]) : null, low = isNum(v) && v < L[1];
             return sw === 'low' ? low : !low;
         }
+        if (typeof sw === 'string' && sw.indexOf('ready:') === 0) return this._ready().state === sw.slice(6);   // Heritage's warm-up line
         if (sw === 'warn') return this._health().level === 1;      // Heritage: an amber heads-up (fuel low, warming up)
         if (sw === 'alarm') return this._health().level === 2;     // Heritage: a red warning (oil, coolant, a tyre)
         return true;

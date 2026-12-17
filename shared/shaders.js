@@ -1820,7 +1820,9 @@ void main() {
         vec4 S = u_sty[i];
         float inner = D.z - D.w;
         float a = atan(d.x, -d.y);
-        float rel = mod(a - A.x + 4.0 * PI, 2.0 * PI);
+        float dr = A.y < 0.0 ? -1.0 : 1.0;      // a negative sweep runs anticlockwise (a split dial's lower half)
+        A.y = abs(A.y);
+        float rel = mod(dr * (a - A.x) + 4.0 * PI, 2.0 * PI);
         float f = rel / A.y;
         bool inSweep = rel <= A.y;
         float ci = S.z;
@@ -1831,7 +1833,7 @@ void main() {
         // the face: a soft radial, lighter towards the middle
         if (hasFace > 0.5) col = mix(col, u_faceC * (1.0 - 0.55 * rr / D.z), clamp(D.z + 18.0 - rr, 0.0, 1.0));
         float well = smoothstep(inner - 4.0, inner * 0.35, rr) * clamp((inner - rr) / 6.0, 0.0, 1.0);
-        col += ca * 0.07 * well;
+        col += ca * 0.07 * well * hasBand;      // only a banded dial's well is tinted (a needle dial's face stays neutral)
         if (inSweep) {
             vec3 g = grad(ca, cb, cc, f);
             if (u_flash > 0.5) g = vec3(1.0);
@@ -1884,7 +1886,7 @@ void main() {
         float inner = D.z - D.w;
         float val = clamp(u_val[i].x, 0.0, 1.0);
         // the needle: tapered from the cap to 0.88 r, a short tail, a glow, the cap on top
-            float na = u_ang[i].x + val * u_ang[i].y;
+            float na = u_ang[i].x + val * u_ang[i].y;    // a negative sweep turns the needle anticlockwise too
             vec2 dir = vec2(sin(na), -cos(na));
             float t = dot(d, dir);
             float perp = abs(d.x * dir.y - d.y * dir.x);

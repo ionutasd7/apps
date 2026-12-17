@@ -98,79 +98,122 @@ def readout(prefix, x, y, head, val, unit, head_color='dim', w=190, font='c_val'
 
 
 def heritage():
-    """Heritage (v3, Dec 2026): an F80 M3's cluster (2015) for the 330e, pared back. Two big chrome-ringed dials that
-    touch in the middle; the speedo carries the digital speed over its hub and the fuel gauge in its lower face, the tach
-    the M stripe, the drive mode and the oil temperature in its lower face. Outboard, the plug-in hybrid's two gauges:
-    the high-voltage battery (lit in BMW i blue, the electric range under it) and the eDrive power meter (CHG / 0 / PWR,
-    ENGINE ON / OFF). No gear (BMW shows its own letter), no trip boxes, no status pill: a warning shows over the dials
-    only while something is wrong. Clock, range and outside temperature along the bottom."""
-    r, cy = 255, 330
+    """Heritage (v4, Dec 2026): an F80 M3's cluster for the 330e, filling the panel. Two big chrome-ringed dials that touch:
+    the speedo (digital speed over the hub, the hybrid battery in its lower face) and the tach (M stripe, drive mode, the
+    cold-engine red zone, eDrive power in its lower face). Outboard, smaller: the fuel tank with the trip's consumption
+    (left) and an old M3's split gauge (right): boost over the top, oil temperature round the bottom, one hub. Along the
+    bottom: the trip computer (left), the warm-up check (right: COLD / WARMING / READY with the oil's progress and the
+    shift point to keep under), and in the middle what's playing, else the fuel used now. A warning over the dials only
+    while something is wrong; clock, range and outside temperature in the strip."""
+    r, cy = 282, 318
     scx, tcx = 960 - r, 960 + r                   # the two dials touch in the middle
-    big = dict(start=230, sweep=260, band=0, bandW=6, needle=True, face=True, glow=0.0, tickScale=0.9)
-    sub = dict(start=240, sweep=240, band=0, bandW=4, needle=True, face=False, glow=0.0, bezel=False, tickScale=0.45)
-    out = dict(start=240, sweep=240, bandW=5, needle=True, face=True, tickScale=0.55)
+    big = dict(start=230, sweep=260, band=0, bandW=6, needle=True, face=True, glow=0.0, tickScale=0.95)
+    sub = dict(start=240, sweep=240, bandW=4, needle=True, face=False, glow=0.0, bezel=False, tickScale=0.45)
     spd = dial(scx, cy, r, 'speed', ['fg', 'fg', 'fg'], ticks=28, major=2, linear=True, max=280, **big)
-    tach = dial(tcx, cy, r, 'rpm', ['fg', 'fg', 'fg'], ticks=35, major=5, max=7000, redW=16, coldRed=True, **big)
-    # in the big dials' lower faces, as on the F80: fuel in the speedo, oil temperature in the tach
-    sy, sr = cy + 122, 66
-    fuel = dial(scx, sy, sr, 'fuel', ['fg', 'fg', 'fg'], ticks=8, major=4, min=0, max=1, **dict(sub, band=1, bandW=3, low=0.10))
-    oil = dial(tcx, sy, sr, 'oil', ['fg', 'fg', 'fg'], ticks=10, major=5, min=70, max=170, red=150, **sub)
-    # outboard: the hybrid battery (a lit i-blue band filling to the charge) and the eDrive power meter
-    ocx, ocy, orr = 250, 400, 116
-    hv = dial(ocx, ocy, orr, 'hvSoc', ['evlo', 'ev', 'ev'], ticks=8, major=4, min=0, max=100, band=1, glow=0.35, low=15, **out)
-    pwr = dial(1920 - ocx, ocy, orr, 'hvKw', ['fg', 'fg', 'fg'], ticks=12, major=4, min=-40, max=80, band=0, glow=0.0, **out)
+    tach = dial(tcx, cy, r, 'rpm', ['fg', 'fg', 'fg'], ticks=35, major=5, max=7000, redW=18, coldRed=True, **big)
+    # the big dials' lower faces: the hybrid battery (lit i blue) in the speedo, eDrive power in the tach
+    sy, sr = cy + 132, 74
+    hv = dial(scx, sy, sr, 'hvSoc', ['evlo', 'ev', 'ev'], ticks=8, major=4, min=0, max=100, low=15, **dict(sub, band=1, bandW=4, glow=0.3))
+    pwr = dial(tcx, sy, sr, 'hvKw', ['fg', 'fg', 'fg'], ticks=12, major=4, min=-40, max=80, **dict(sub, band=0))
+    # outboard, smaller: the fuel tank (left) and the split boost / oil gauge (right)
+    ocy, orr = 280, 100
+    lcx, rcx = 212, 1920 - 212
+    out = dict(needle=True, face=True, bandW=4, tickScale=0.55, glow=0.0)
+    fuel = dial(lcx, ocy, orr, 'fuel', ['fg', 'fg', 'fg'], start=240, sweep=240, ticks=8, major=4, min=0, max=1, band=1,
+                low=0.10, **out)
+    boost = dial(rcx, ocy, orr, 'boost', ['fg', 'fg', 'fg'], start=300, sweep=120, ticks=8, major=4, min=0, max=1.6,
+                 red=1.4, band=0, **out)
+    oil = dial(rcx, ocy, orr, 'oil', ['fg', 'fg', 'fg'], start=240, sweep=-120, ticks=10, major=5, min=70, max=170,
+               red=150, band=0, **dict(out, face=False))
     w = [fill('bg', 0, 0, 1920, 660),
-         pdash([hv, spd, fuel], id_='dash_l', rect=(0, 40, 960, 620), needleColor='needle', faceColor='panel', tickColor='fg',
+         pdash([fuel, spd, hv], id_='dash_l', rect=(0, 0, 960, 660), needleColor='needle', faceColor='panel', tickColor='fg',
                trackColor='track'),
-         pdash([tach, pwr, oil], id_='dash_r', rect=(960, 40, 960, 620), needleColor='needle', faceColor='panel',
-               tickColor='fg', stripe=[tcx - 36, cy - 140, 72, 12])]
-    # the big scales: numerals inside the ticks
-    w += labels('spd_l', spd, [str(v) for v in range(0, 281, 20)], 'scale', 'fg', inset=60)
-    w += labels('rpm_l', tach, [str(i) for i in range(8)], 'b_val', 'fg', inset=66)
+         pdash([tach, pwr], id_='dash_r', rect=(960, 0, 600, 660), needleColor='needle', faceColor='panel', tickColor='fg',
+               stripe=[tcx - 40, cy - 150, 80, 13]),
+         pdash([boost, oil], id_='dash_o', rect=(1560, 160, 360, 270), needleColor='needle', faceColor='panel',
+               tickColor='fg', z=1, conn=2)]
+    # the big scales
+    w += labels('spd_l', spd, [str(v) for v in range(0, 281, 20)], 'scale', 'fg', inset=64)
+    w += labels('rpm_l', tach, [str(i) for i in range(8)], 'b_val', 'fg', inset=72)
     # speedo face: the speed in numbers over the hub
-    w += [ctext('speed', scx, cy - 112, 180, '{{speed}}', 'c_val', 'fg', conn=2),
-          ctext('spd_u', scx, cy - 70, 120, 'km/h', 'r_label', 'dim')]
-    # tach face: the M stripe (in the shader), 1/min x 1000 and the drive mode
-    w += [ctext('rpm_u', tcx, cy - 100, 200, '1/min x 1000', 'r_label', 'dim'),
-          ctext('mode', tcx, cy - 64, 240, '{{mode}}', 'm_label', 'accent', spacing=2, conn=2)]
-    # the lower faces' gauges: their ends just outside the open bottom, the reading in the middle
-    for k, d, ends in (('fuel', fuel, ('0', '1')), ('oil', oil, ('70', '170'))):
+    w += [ctext('speed', scx, cy - 118, 200, '{{speed}}', 'c_val', 'fg', conn=2),
+          ctext('spd_u', scx, cy - 76, 120, 'km/h', 'r_label', 'dim')]
+    # tach face: 1/min x 1000, the drive mode (the M stripe is in the shader)
+    w += [ctext('rpm_u', tcx, cy - 108, 200, '1/min x 1000', 'r_label', 'dim'),
+          ctext('mode', tcx, cy - 72, 260, '{{mode}}', 'm_label', 'accent', spacing=2, conn=2)]
+    # the lower faces' gauges: ends just outside the open bottom, readings under the hub
+    for k, d, ends in (('hv', hv, ('0', '1')), ('pw', pwr, ('CHG', 'PWR'))):
         for j, t in enumerate(ends):
-            w.append(ctext('%s_l%d' % (k, j), d['cx'] + (-1 if j == 0 else 1) * 72, d['cy'] + 42, 60, t, 'm_label', 'dim'))
-    w += [{'id': 'fuel_icon', 'type': 'icon', 'icon': 'fuel', 'z': 5, 'x': scx - 11, 'y': sy + 30, 'w': 22, 'h': 26,
+            w.append(ctext('%s_e%d' % (k, j), d['cx'] + (-1 if j == 0 else 1) * 80, d['cy'] + 44, 70, t, 'm_label', 'dim', conn=3))
+    w += [ctext('hv_v', scx, sy + 40, 120, '{{hvSoc}} %', 'r_label', 'fg', showWhen='!low', lowOf=['hvSoc', 15], conn=3),
+          ctext('hv_lo', scx, sy + 40, 120, '{{hvSoc}} %', 'r_label', 'warning', showWhen='low', lowOf=['hvSoc', 15], conn=3),
+          ctext('hv_r', scx, sy + 70, 160, '{{eRange}} KM E', 'm_label', 'ev', spacing=1, conn=3),
+          ctext('pw_v', tcx, sy + 40, 120, '{{hvKw}} kW', 'r_label', 'fg', conn=3),
+          ctext('pw_h', tcx, sy + 70, 170, '{{engineState}}', 'm_label', 'dim', spacing=1, conn=3)]
+    # the fuel tank: 0 1/2 1 round it, the pump, the level and the trip's l/100 in its face
+    R = orr - 34
+    for j, t in enumerate(('0', '1/2', '1')):
+        a = math.radians(fuel['start'] + fuel['sweep'] * j / 2)
+        w.append(ctext('fuel_m%d' % j, lcx + R * math.sin(a), ocy - R * math.cos(a), 60, t, 'm_label', 'fg', conn=3))
+    w += [{'id': 'fuel_icon', 'type': 'icon', 'icon': 'fuel', 'z': 5, 'x': lcx - 10, 'y': ocy + 22, 'w': 20, 'h': 24,
            'color': 'dim', 'conn': 3},
-          ctext('fuel_v', scx, sy + 74, 120, '{{fuelPct}} %', 'r_label', 'fg', showWhen='!low', lowOf=['fuel', 0.10], conn=3),
-          ctext('fuel_lo', scx, sy + 74, 120, '{{fuelPct}} %', 'r_label', 'warning', showWhen='low', lowOf=['fuel', 0.10], conn=3),
-          ctext('oil_h', tcx, sy + 42, 80, 'OIL', 'm_label', 'dim', spacing=2, conn=3),
-          ctext('oil_v', tcx, sy + 74, 120, '{{oil}} °C', 'r_label', 'fg', conn=3)]
-    # outboard gauges: marks round each (the power meter's 0 where 0 kW sits), the reading and one line in the face
-    R = orr - 36
-    for k, d, marks in (('hv', hv, ((0, '0'), (0.5, '1/2'), (1, '1'))), ('pw', pwr, ((0, 'CHG'), (1 / 3, '0'), (1, 'PWR')))):
-        for j, (f, t) in enumerate(marks):
-            a = math.radians(d['start'] + d['sweep'] * f)
-            rr = R + (6 if t in ('CHG', 'PWR') else 0)
-            w.append(ctext('%s_m%d' % (k, j), d['cx'] + rr * math.sin(a), d['cy'] - rr * math.cos(a), 70, t,
-                           'm_label' if t in ('CHG', 'PWR') else 'r_label', 'dim' if t in ('CHG', 'PWR') else 'fg', conn=3))
-    w += [ctext('hv_v', ocx, ocy + 46, 120, '{{hvSoc}} %', 'r_label', 'fg', showWhen='!low', lowOf=['hvSoc', 15], conn=3),
-          ctext('hv_lo', ocx, ocy + 46, 120, '{{hvSoc}} %', 'r_label', 'warning', showWhen='low', lowOf=['hvSoc', 15], conn=3),
-          ctext('hv_r', ocx, ocy + 74, 140, '{{eRange}} KM', 'm_label', 'ev', spacing=1, conn=3),
-          ctext('pw_v', 1920 - ocx, ocy + 46, 120, '{{hvKw}} kW', 'r_label', 'fg', conn=3),
-          ctext('pw_h', 1920 - ocx, ocy + 74, 150, '{{engineState}}', 'm_label', 'dim', spacing=1, conn=3)]
+          ctext('fuel_v', lcx, ocy + orr + 40, 200, 'FUEL {{fuelPct}} %', 'r_label', 'fg', showWhen='!low', lowOf=['fuel', 0.10]),
+          ctext('fuel_lo', lcx, ocy + orr + 40, 200, 'FUEL {{fuelPct}} %', 'r_label', 'warning', showWhen='low', lowOf=['fuel', 0.10])]
+    # the split gauge: boost's ends over the top, oil's round the bottom, both readings and names in the face
+    for k, d, ends in (('bo', boost, ('0', '1.6')), ('oi', oil, ('70', '170'))):
+        for j, t in enumerate(ends):
+            a = math.radians(d['start'] + d['sweep'] * j)
+            w.append(ctext('%s_e%d' % (k, j), rcx + (orr - 30) * math.sin(a), ocy - (orr - 30) * math.cos(a), 60, t, 'r_label', 'dim', conn=3))
+    w += [ctext('bo_v', rcx, ocy + orr + 40, 240, 'BOOST {{boost}} bar', 'r_label', 'fg'),
+          ctext('oi_v', rcx, ocy + orr + 70, 240, 'OIL {{oil}} °C', 'r_label', 'fg')]
+    # bottom left: the trip computer (no boxes): the trip's consumption big, battery used beside it, then distance, time, average
+    x0, y0 = 46, 478
+    w += [text('t_h', x0, y0, 300, 'TRIP', 'm_label', 'dim', 'left', spacing=3),
+          text('t_fuel', x0 - 4, y0 + 22, 130, '{{tripFuel}}', 'c_val', 'fg', 'left'),
+          text('t_fuel_u', x0 + 130, y0 + 48, 120, 'l/100 km', 'r_label', 'dim', 'left'),
+          text('t_ev_h', x0 + 250, y0 + 26, 90, 'EV', 'm_label', 'dim', 'left', spacing=2),
+          text('t_ev', x0 + 250, y0 + 50, 100, '{{hvUsed}} %', 'r_label', 'ev', 'left')]
+    for i, (h, v) in enumerate((('DIST', '{{trip}} km'), ('TIME', '{{tripTime}}'), ('AVG', '{{avgSpeed}} km/h'))):
+        w += [text('t_c%d_h' % i, x0 + i * 112, y0 + 92, 110, h, 'm_label', 'dim', 'left', spacing=2),
+              text('t_c%d' % i, x0 + i * 112, y0 + 116, 112, v, 'r_label', 'fg', 'left')]
+    # bottom right: the warm-up check, by the oil: COLD (blue) / WARMING (amber) / READY (green), its bar, what to keep under
+    x1, y0 = 1560, 478
+    w += [text('r_h', x1, y0, 330, 'ENGINE', 'm_label', 'dim', 'left', spacing=3, conn=2),
+          text('r_cold', x1 - 4, y0 + 24, 330, '{{ready}}', 'b_val', 'ev', 'left', showWhen='ready:COLD', conn=2),
+          text('r_warm', x1 - 4, y0 + 24, 330, '{{ready}}', 'b_val', 'warning', 'left', showWhen='ready:WARMING', conn=2),
+          text('r_ok', x1 - 4, y0 + 24, 330, '{{ready}}', 'b_val', 'ok', 'left', showWhen='ready:READY', conn=2),
+          meter('r_bar', x1, y0 + 92, 320, 12, 'oil', 20, 90, ['ev', 'warning', 'ok'], [0.43, 0.86], segments=14, gap=4,
+                trackColor='track', conn=3),
+          text('r_note', x1, y0 + 114, 330, '{{readyNote}}', 'm_label', 'fg', 'left', spacing=1, conn=2),
+          text('r_water', x1, y0 + 144, 330, 'WATER {{coolant}} °C', 'm_label', 'dim', 'left', spacing=1, conn=2)]
+    # bottom middle, under where the dials meet: what's playing, else the fuel used now
+    w += [ctext('m_title', 960, 586, 230, '{{mediaTitle}}', 'm_label', 'fg', showWhen='media', ellipsis=True, conn=2),
+          ctext('m_artist', 960, 612, 230, '{{mediaArtist}}', 'm_label', 'dim', showWhen='media', ellipsis=True, conn=2),
+          ctext('now_h', 960, 586, 200, 'NOW', 'm_label', 'dim', spacing=3, showWhen='!media', conn=2),
+          ctext('now_v', 960, 614, 220, '{{l100}} l/100', 'r_label', 'fg', showWhen='!media', conn=2)]
     # a warning over the dials, only while something is wrong (amber: fuel low, warming up; red: oil, coolant, a tyre)
-    w += [ctext('warn1', 960, 84, 220, '{{status}}', 'm_label', 'warning', spacing=2, showWhen='warn', conn=2),
-          ctext('warn2', 960, 84, 220, '{{status}}', 'm_label', 'hot', spacing=2, showWhen='alarm', conn=2)]
+    w += [ctext('warn1', 960, 30, 240, '{{status}}', 'm_label', 'warning', spacing=2, showWhen='warn', conn=2),
+          ctext('warn2', 960, 30, 240, '{{status}}', 'm_label', 'hot', spacing=2, showWhen='alarm', conn=2)]
     return {
-        'schemaVersion': 2, 'name': 'Heritage', 'theme': 'heritage', 'units': 'metric', 'clock': '24h', 'packWaste': 3,
+        'schemaVersion': 2, 'name': 'Heritage', 'theme': 'heritage', 'units': 'metric', 'clock': '24h', 'packWaste': 8,
         'engine': {'powerKw': 135, 'torqueNm': 300},
-        '_about': 'Heritage cluster (v3): an F80 M3 (2015) for the 330e, generated by tools/gen_dials.py (edit that and '
-                  'regenerate), always in km/h and C ("units": "metric"). Two big chrome-ringed dials that touch: the speed '
-                  '(linear 0-280, the digital speed over the hub, fuel in the lower face) and the revs (0-7, a red block from '
-                  'the Redline setting, the M stripe, the drive mode, oil temperature in the lower face). Outboard the hybrid '
-                  'battery (lit band, electric range) and the eDrive power meter (CHG / 0 / PWR, ENGINE ON / OFF). No gear, '
-                  'no trip boxes, no status pill; a warning over the dials only while something is wrong. Widget '
-                  'reference: shared/hud.js.',
-        'widgets': w + strip(),
+        '_about': 'Heritage cluster (v4): an F80 M3 for the 330e, generated by tools/gen_dials.py (edit that and regenerate), '
+                  'always in km/h, C and 24-hour time. Two big dials that touch (speed with the hybrid battery in its lower '
+                  'face; revs with the cold-engine red zone, M stripe, drive mode and eDrive power), outboard the fuel tank '
+                  'and an old M3 split gauge (boost over the top, oil round the bottom). Along the bottom the trip computer, '
+                  'the warm-up check and what is playing. Widget reference: shared/hud.js.',
+        'widgets': _zoned(w) + strip(),
     }
+
+
+def _zoned(ws):
+    """Heritage: texts and icons on a connection by where they sit (left, middle, right), so each sheet packs neighbours
+    and no sheet spans the panel (pixel memory, layers)."""
+    for d in ws:
+        if d.get('type') in ('text', 'icon'):
+            cx = d['x'] + d['w'] / 2
+            d['conn'] = 1 if cx < 560 else (3 if cx > 1360 else 2)
+    return ws
 
 def main():
     for name, fn in (('heritage', heritage),):
